@@ -59,9 +59,9 @@ invoiceSchema.virtual("totalAmount").get(function () {
 
 
 invoiceSchema.pre("save", async function () {
-  if (!this.invoiceNo) (
-    this.invoiceNo = await generateInvoiceNo(this.org)
-  )
+  if (!this.invoiceNo) {
+    this.invoiceNo = await generateInvoiceNo(this.org, this.constructor)
+  }
 })
 
 

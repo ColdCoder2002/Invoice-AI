@@ -11,7 +11,8 @@ const createInvoice = asyncHandler(async (req, res) => {
   // Client is user ki org ka hai kya?
   const clientExists = await Client.findOne({
     _id: client,
-    org: req.user.org._id
+    org: req.user.org._id,
+    isDeleted: false
   })
   if (!clientExists) throw new ApiError(404, "Client not found in your organization")
 
@@ -44,7 +45,6 @@ const getInvoices = asyncHandler(async (req, res) => {
     .sort({ createdAt: -1 })
     .skip((page - 1) * limit)
     .limit(Number(limit))
-    .lean({ virtuals: true })
 
   const total = await Invoice.countDocuments(filter)
 
@@ -88,7 +88,11 @@ const updateInvoice = asyncHandler(async (req, res) => {
   if (lineItems) invoice.lineItems = lineItems
   if (dueDate) invoice.dueDate = dueDate
   if (notes !== undefined) invoice.notes = notes
-  if (client) invoice.client = client
+  if (client) {
+    const owned = await Client.exists({ _id: client, org: req.user.org._id, isDeleted: false })
+    if (!owned) throw new ApiError(404, "Client not found in your organization")
+    invoice.client = client
+  }
 
   await invoice.save()
 

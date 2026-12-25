@@ -93,16 +93,16 @@ const refreshAccessToken = asyncHandler(async (req, res) => {
     throw new ApiError(401, "Refresh token mismatch - please login again");
   }
 
-  const newAccessToken = user.generateAccessToken;
-  const newRfreshToken = user.generateRefreshToken;
+  const newAccessToken = user.generateAccessToken();
+  const newRefreshToken = user.generateRefreshToken();
 
-  user.refreshToken = newRfreshToken;
+  user.refreshToken = newRefreshToken;
   await user.save();
 
   res
     .status(200)
     .cookie("accessToken", newAccessToken, cookieOptions)
-    .cookie("refreshToken", newRfreshToken, cookieOptions)
+    .cookie("refreshToken", newRefreshToken, cookieOptions)
     .json(new ApiResponse(200, null, "Access token refreshed successfully"));
 });
 
