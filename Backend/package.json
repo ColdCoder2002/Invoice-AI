@@ -1,18 +1,18 @@
 {
-  "name": "backend",
+  "name": "invoiceflow-backend",
   "version": "1.0.0",
-  "description": "",
-  "main": "app.js",
+  "description": "REST API for InvoiceFlow, a multi-tenant invoicing app",
+  "main": "server.js",
   "scripts": {
     "dev": "nodemon server.js",
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "module",
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.25.0",
     "bcryptjs": "^3.0.3",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
@@ -31,9 +31,23 @@
     "winston": "^3.19.0"
   },
   "devDependencies": {
-    "jest": "^30.5.2",
+    "jest": "30.4.2",
     "mongodb-memory-server": "^12.1.0",
-    "nodemon": "^3.1.14",
+    "nodemon": "3.1.11",
     "supertest": "^7.3.2"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "transform": {},
+    "setupFilesAfterEnv": [
+      "./tests/setup.js"
+    ],
+    "testMatch": [
+      "**/tests/**/*.test.js"
+    ]
   }
 }
