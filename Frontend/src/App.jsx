@@ -15,6 +15,7 @@ const Dashboard = lazy(() => import("./pages/Dashboard.jsx"));
 const InvoiceList = lazy(() => import("./pages/InvoiceList.jsx"));
 const InvoiceCreate = lazy(() => import("./pages/InvoiceCreate.jsx"));
 const InvoiceEdit = lazy(() => import("./pages/InvoiceEdit.jsx"));
+const InvoiceDetail = lazy(() => import("./pages/InvoiceDetail.jsx"));
 
 const App = () => {
   const init = useAuthStore((state) => state.init);
@@ -39,6 +40,7 @@ const App = () => {
             <Route index element={<Dashboard />} />
             <Route path="invoices" element={<InvoiceList />} />
             <Route path="invoices/new" element={<InvoiceCreate />} />
+            <Route path="invoices/:id" element={<InvoiceDetail />} />
             <Route path="invoices/:id/edit" element={<InvoiceEdit />} />
           </Route>
         </Route>
