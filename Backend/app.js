@@ -8,6 +8,7 @@ import organizationRoutes from "./routes/organization.routes.js";
 import teamRoutes from "./routes/team.routes.js";
 import paymentRoutes from "./routes/payment.routes.js";
 import webhookRoutes from "./routes/webhook.routes.js";
+import billingRoutes from "./routes/billing.routes.js";
 import invoiceRouter from "./routes/invoice.routes.js";
 
 const app = express();
@@ -25,6 +26,7 @@ app.use("/api/v1/organization", organizationRoutes);
 app.use("/api/v1/team", teamRoutes);
 app.use("/api/v1/invoices", invoiceRouter);
 app.use("/api/v1/payments", paymentRoutes);
+app.use("/api/v1/billing", billingRoutes);
 
 app.get("/health", (req, res) => {
   res.status(200).json({ status: "ok" });

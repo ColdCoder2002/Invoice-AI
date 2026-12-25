@@ -19,6 +19,7 @@ const organizationSchema = new Schema(
       pincode: { type: String, trim: true },
     },
     plan: { type: String, enum: ["free", "pro"], default: "free" },
+    planExpiresAt: { type: Date },
   },
   { timestamps: true },
 );

@@ -19,12 +19,13 @@ import {
   validateUpdateInvoice,
   validateStatus
 } from "../validators/invoice.validator.js"
+import { checkInvoiceLimit } from "../middleware/plan.middleware.js"
 
 const router = Router()
 
 router.get("/", verifyJWT, authorize("owner", "member", "viewer"), getInvoices)
 router.get("/:id", verifyJWT, authorize("owner", "member", "viewer"), getInvoiceById)
-router.post("/", verifyJWT, authorize("owner", "member"), validateCreateInvoice, validate, createInvoice)
+router.post("/", verifyJWT, authorize("owner", "member"), validateCreateInvoice, validate, checkInvoiceLimit, createInvoice)
 router.patch("/:id", verifyJWT, authorize("owner", "member"), validateUpdateInvoice, validate, updateInvoice)
 router.delete("/:id", verifyJWT, authorize("owner"), deleteInvoice)
 router.patch("/:id/status", verifyJWT, authorize("owner", "member"), validateStatus, validate, updateInvoiceStatus)
