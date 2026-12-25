@@ -1,10 +1,41 @@
+import { useEffect } from "react";
+import { Toaster } from "react-hot-toast";
 import { Route, Routes } from "react-router-dom";
+import { setSessionExpiredHandler } from "./api/axiosInstance.js";
+import AppLayout from "./components/layout/AppLayout.jsx";
+import AcceptInvite from "./pages/AcceptInvite.jsx";
+import Login from "./pages/Login.jsx";
 import NotFound from "./pages/NotFound.jsx";
+import Register from "./pages/Register.jsx";
+import { ProtectedRoute, PublicRoute } from "./routes/guards.jsx";
+import { useAuthStore } from "./store/authStore.js";
 
-const App = () => (
-  <Routes>
-    <Route path="*" element={<NotFound />} />
-  </Routes>
-);
+const App = () => {
+  const init = useAuthStore((state) => state.init);
+  const sessionExpired = useAuthStore((state) => state.sessionExpired);
+
+  useEffect(() => {
+    setSessionExpiredHandler(sessionExpired);
+    init();
+  }, [init, sessionExpired]);
+
+  return (
+    <>
+      <Toaster position="top-right" />
+      <Routes>
+        <Route element={<PublicRoute />}>
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+        </Route>
+        <Route path="/invite/:token" element={<AcceptInvite />} />
+        <Route element={<ProtectedRoute />}>
+          <Route element={<AppLayout />}>
+          </Route>
+        </Route>
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </>
+  );
+};
 
 export default App;
