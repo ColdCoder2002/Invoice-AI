@@ -15,7 +15,7 @@ const generateInvoiceNo = async (orgId, Invoice) => {
     await Counter.updateOne({ _id: key }, { $setOnInsert: { seq: seed } }, { upsert: true });
   }
 
-  const counter = await Counter.findByIdAndUpdate(key, { $inc: { seq: 1 } }, { new: true });
+  const counter = await Counter.findByIdAndUpdate(key, { $inc: { seq: 1 } }, { returnDocument: "after" });
 
   return `INV-${year}-${String(counter.seq).padStart(4, "0")}`;
 };

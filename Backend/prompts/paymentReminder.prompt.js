@@ -1,4 +1,5 @@
 export const paymentReminderPrompt = {
+  name: "payment_reminder",
   system: `You write payment reminder emails for small Indian businesses.
 Keep the email under 150 words, polite and specific. Use only the facts given.
 Do not invent late fees, legal threats, bank details or payment links.

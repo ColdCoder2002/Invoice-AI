@@ -14,7 +14,7 @@ const updateOrganization = asyncHandler(async (req, res) => {
   }
 
   const org = await Organization.findByIdAndUpdate(req.user.org._id, updates, {
-    new: true,
+    returnDocument: "after",
     runValidators: true,
   });
   res.status(200).json(new ApiResponse(200, org, "Organization updated"));

@@ -9,7 +9,7 @@ export const activateSubscription = async (paymentLinkId, paymentId) => {
   const subscription = await Subscription.findOneAndUpdate(
     { paymentLinkId, status: "pending" },
     { status: "active", paymentId },
-    { new: true },
+    { returnDocument: "after" },
   );
   if (!subscription) return false;
 

@@ -45,7 +45,7 @@ const createClient = asyncHandler(async (req, res) => {
 
 const updateClient = asyncHandler(async (req, res) => {
   const client = await Client.findOneAndUpdate({ _id: req.params.id, org: req.user.org._id, isDeleted: false }, pickClientFields(req.body), {
-    new: true, //updated document return karo, purana nahi.
+    returnDocument: "after", //updated document return karo, purana nahi.
     runValidators: true, //schema rules dobara check kro update pe bhi
   });
   if (!client) throw new ApiError(404, "Client not found");
@@ -56,7 +56,7 @@ const deleteClient = asyncHandler(async (req, res) => {
   const client = await Client.findOneAndUpdate(
     { _id: req.params.id, org: req.user.org._id, isDeleted: false },
     { isDeleted: true, deletedAt: new Date() },
-    { new: true }
+    { returnDocument: "after" }
   );
   if (!client) throw new ApiError(404, "Client not found");
   res.status(200).json(new ApiResponse(200, client, "Client deleted successfully"));
