@@ -5,6 +5,7 @@ import { errorMiddleware } from "./middleware/error.middleware.js";
 import clientRoutes from "./routes/client.routes.js";
 import authRoutes from "./routes/auth.routes.js";
 import organizationRoutes from "./routes/organization.routes.js";
+import teamRoutes from "./routes/team.routes.js";
 import invoiceRouter from "./routes/invoice.routes.js";
 
 const app = express();
@@ -16,6 +17,7 @@ app.use(cookieParser());
 app.use("/api/v1/clients", clientRoutes);
 app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/organization", organizationRoutes);
+app.use("/api/v1/team", teamRoutes);
 app.use("/api/v1/invoices", invoiceRouter);
 
 app.get("/health", (req, res) => {
