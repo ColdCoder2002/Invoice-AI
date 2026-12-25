@@ -4,6 +4,7 @@ import ApiResponse from "../utils/ApiResponse.js"
 import ApiError from "../utils/ApiError.js"
 import Client from "../models/client.model.js"
 import { buildInvoicePdf } from "../services/pdf.service.js"
+import { sendInvoiceEmail } from "../services/email.service.js"
 import { canTransition, VALID_TRANSITIONS } from "../utils/invoiceStatus.js"
 
 // Invoice create karo
@@ -164,4 +165,30 @@ const downloadInvoicePdf = asyncHandler(async (req, res) => {
 })
 
 
-export { downloadInvoicePdf, createInvoice, getInvoices, getInvoiceById, updateInvoice, deleteInvoice, updateInvoiceStatus }
+// Client ko PDF email karo. Email fail ho to status draft hi rehta hai
+const sendInvoice = asyncHandler(async (req, res) => {
+  const invoice = await Invoice.findOne({
+    _id: req.params.id,
+    org: req.user.org._id
+  }).populate("client")
+  if (!invoice) throw new ApiError(404, "Invoice not found")
+  if (["paid", "cancelled"].includes(invoice.status)) {
+    throw new ApiError(400, `A ${invoice.status} invoice cannot be sent`)
+  }
+
+  const isDraft = invoice.status === "draft"
+  if (isDraft) invoice.status = "sent"
+
+  const pdf = await buildInvoicePdf(invoice, req.user.org)
+  await sendInvoiceEmail({ invoice, org: req.user.org, pdf })
+
+  if (isDraft) {
+    invoice.statusHistory.push({ status: "sent", changedBy: req.user._id })
+    await invoice.save()
+  }
+
+  res.status(200).json(new ApiResponse(200, invoice, `Invoice sent to ${invoice.client.email}`))
+})
+
+
+export { sendInvoice, downloadInvoicePdf, createInvoice, getInvoices, getInvoiceById, updateInvoice, deleteInvoice, updateInvoiceStatus }
