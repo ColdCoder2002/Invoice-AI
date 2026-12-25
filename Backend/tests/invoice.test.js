@@ -130,6 +130,16 @@ describe("list, pdf and email", () => {
     expect(res.body.data.invoices[0].totalAmount).toBe(1250.5);
   });
 
+  test("search finds invoices by number and client name", async () => {
+    const { agent } = await registerAndLogin();
+    const invoice = await createInvoice(agent);
+    const total = async (query) => (await agent.get(`${api}/invoices?${query}`).expect(200)).body.data.total;
+    expect(await total("search=acme")).toBe(1);
+    expect(await total(`search=${invoice.invoiceNo}`)).toBe(1);
+    expect(await total("search=zzz")).toBe(0);
+    expect(await total("search=acme&status=paid")).toBe(0);
+  });
+
   test("search text is not treated as a regex", async () => {
     const { agent } = await registerAndLogin();
     await createClient(agent);

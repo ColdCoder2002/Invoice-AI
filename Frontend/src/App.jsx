@@ -12,6 +12,7 @@ import { useAuthStore } from "./store/authStore.js";
 
 // Login ke baad wale pages alag chunks mein
 const Dashboard = lazy(() => import("./pages/Dashboard.jsx"));
+const InvoiceList = lazy(() => import("./pages/InvoiceList.jsx"));
 
 const App = () => {
   const init = useAuthStore((state) => state.init);
@@ -34,6 +35,7 @@ const App = () => {
         <Route element={<ProtectedRoute />}>
           <Route element={<AppLayout />}>
             <Route index element={<Dashboard />} />
+            <Route path="invoices" element={<InvoiceList />} />
           </Route>
         </Route>
         <Route path="*" element={<NotFound />} />

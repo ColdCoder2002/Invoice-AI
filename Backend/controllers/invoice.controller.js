@@ -8,7 +8,7 @@ import { sendInvoiceEmail } from "../services/email.service.js"
 import { paymentGateway } from "../services/razorpay.service.js"
 import { markOverdueInvoices } from "../jobs/overdue.job.js"
 import { getInvoiceStats } from "../services/stats.service.js"
-import { getPagination } from "../utils/pagination.js"
+import { getPagination, toSearchRegex } from "../utils/pagination.js"
 import logger from "../utils/logger.js"
 import { canTransition, INVOICE_STATUSES, VALID_TRANSITIONS } from "../utils/invoiceStatus.js"
 
@@ -44,10 +44,15 @@ const createInvoice = asyncHandler(async (req, res) => {
 // Saare invoices (org ke)
 const getInvoices = asyncHandler(async (req, res) => {
   const { page, limit, skip } = getPagination(req.query)
-  const { status } = req.query
+  const { status, search } = req.query
 
   const filter = { org: req.user.org._id }
   if (INVOICE_STATUSES.includes(status)) filter.status = status
+  if (search) {
+    const regex = toSearchRegex(search)
+    const clientIds = await Client.find({ org: req.user.org._id, name: regex }).distinct("_id")
+    filter.$or = [{ invoiceNo: regex }, { client: { $in: clientIds } }]
+  }
 
   const [invoices, total] = await Promise.all([
     Invoice.find(filter)
