@@ -1,4 +1,5 @@
 import mongoose, { Schema } from "mongoose"
+import { INVOICE_STATUSES } from "../utils/invoiceStatus.js"
 import generateInvoiceNo from "../utils/generateInvoiceNo.js"
 
 const lineItemSchema = new Schema({
@@ -31,7 +32,7 @@ const invoiceSchema = new Schema(
 
     status: {
       type: String,
-      enum: ["draft", "sent", "viewed", "paid", "overdue", "cancelled"],
+      enum: INVOICE_STATUSES,
       default: "draft"
     },
 

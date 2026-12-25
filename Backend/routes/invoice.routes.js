@@ -10,13 +10,20 @@ import {
 import  verifyJWT  from "../middleware/auth.middleware.js"
 import  authorize  from "../middleware/authorize.middleware.js"
 
+import { validate } from "../middleware/validate.middleware.js"
+import {
+  validateCreateInvoice,
+  validateUpdateInvoice,
+  validateStatus
+} from "../validators/invoice.validator.js"
+
 const router = Router()
 
 router.get("/", verifyJWT, authorize("owner", "member", "viewer"), getInvoices)
 router.get("/:id", verifyJWT, authorize("owner", "member", "viewer"), getInvoiceById)
-router.post("/", verifyJWT, authorize("owner", "member"), createInvoice)
-router.patch("/:id", verifyJWT, authorize("owner", "member"), updateInvoice)
+router.post("/", verifyJWT, authorize("owner", "member"), validateCreateInvoice, validate, createInvoice)
+router.patch("/:id", verifyJWT, authorize("owner", "member"), validateUpdateInvoice, validate, updateInvoice)
 router.delete("/:id", verifyJWT, authorize("owner"), deleteInvoice)
-router.patch("/:id/status", verifyJWT, authorize("owner", "member"), updateInvoiceStatus);
+router.patch("/:id/status", verifyJWT, authorize("owner", "member"), validateStatus, validate, updateInvoiceStatus)
 
 export default router
