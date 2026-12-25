@@ -1,6 +1,7 @@
 import asyncHandler from "../utils/asyncHandler.js";
 import ApiResponse from "../utils/ApiResponse.js";
 import ApiError from "../utils/ApiError.js";
+import { getPagination, toSearchRegex } from "../utils/pagination.js";
 import Client from "../models/client.model.js";
 
 // Sirf yahi fields client se accept hote hain (org, isDeleted jaise fields nahi)
@@ -12,34 +13,23 @@ const pickClientFields = (body = {}) => {
 };
 
 const getClients = asyncHandler(async (req, res) => {
-  const { page = 1, limit = 5, search = "" } = req.query;
+  const { page, limit, skip } = getPagination(req.query);
+  const { search } = req.query;
 
-  const filter = { org: req.user.org._id, isDeleted: false }
+  const filter = { org: req.user.org._id, isDeleted: false };
   if (search) {
-    filter.$or = [
-      { name: { $regex: search, $options: "i" } },
-      { email: { $regex: search, $options: "i" } },
-      { gstin: { $regex: search, $options: "i" } },
-    ];
+    const regex = toSearchRegex(search);
+    filter.$or = [{ name: regex }, { email: regex }, { gstin: regex }];
   }
 
-  const clients = await Client.find(filter)
-    .skip((page - 1) * limit)
-    .limit(Number(limit))
-    .lean();
-
-  const total = await Client.countDocuments(filter);
+  const [clients, total] = await Promise.all([
+    Client.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
+    Client.countDocuments(filter),
+  ]);
 
   res
     .status(200)
-    .json(
-      new ApiResponse(200, {
-        clients,
-        total,
-        page: Number(page),
-        totalPages: Math.ceil(total / limit),
-      }),
-    );
+    .json(new ApiResponse(200, { clients, total, page, totalPages: Math.ceil(total / limit) }));
 });
 
 const getClientById = asyncHandler(async (req, res) => {

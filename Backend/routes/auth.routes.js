@@ -1,5 +1,6 @@
 import { Router } from "express";
 import {
+  getCurrentUser,
   registerUser,
   loginUser,
   logoutUser,
@@ -13,13 +14,15 @@ import {
 } from "../validators/auth.validator.js";
 import { validate } from "../middleware/validate.middleware.js";
 import verifyJWT from "../middleware/auth.middleware.js";
+import { authLimiter } from "../middleware/rateLimit.middleware.js";
 
 const router = Router();
 
-router.post("/register", validateRegister, validate, registerUser);
-router.post("/login", validateLogin, validate, loginUser);
+router.post("/register", authLimiter, validateRegister, validate, registerUser);
+router.post("/login", authLimiter, validateLogin, validate, loginUser);
+router.get("/me", verifyJWT, getCurrentUser);
 router.post("/logout", verifyJWT, logoutUser);
 router.post("/refresh-token", refreshAccessToken);
-router.post("/accept-invite", validateAcceptInvite, validate, acceptInvite);
+router.post("/accept-invite", authLimiter, validateAcceptInvite, validate, acceptInvite);
 
 export default router;

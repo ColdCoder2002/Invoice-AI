@@ -1,5 +1,6 @@
 import cron from "node-cron";
 import Invoice from "../models/invoice.model.js";
+import logger from "../utils/logger.js";
 
 const TIMEZONE = "Asia/Kolkata";
 
@@ -25,9 +26,9 @@ export const startOverdueJob = () =>
     async () => {
       try {
         const count = await markOverdueInvoices();
-        console.log(`Overdue job: ${count} invoice(s) updated`);
+        logger.info(`Overdue job: ${count} invoice(s) updated`);
       } catch (error) {
-        console.error("Overdue job failed:", error.message);
+        logger.error("Overdue job failed", { stack: error.stack });
       }
     },
     { timezone: TIMEZONE },

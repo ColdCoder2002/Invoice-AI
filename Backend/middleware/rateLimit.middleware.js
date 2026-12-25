@@ -16,3 +16,12 @@ export const aiLimiter = createLimiter({
   limit: 30,
   keyGenerator: (req) => req.user.org._id.toString(),
 });
+
+export const apiLimiter = createLimiter({ windowMs: 15 * 60 * 1000, limit: 600 });
+
+// Brute force rokne ke liye: sirf failed attempts ginte hain
+export const authLimiter = createLimiter({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  skipSuccessfulRequests: true,
+});

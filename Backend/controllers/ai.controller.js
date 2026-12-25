@@ -20,7 +20,7 @@ const generateReminder = asyncHandler(async (req, res) => {
   if (!PAYABLE_STATUSES.includes(invoice.status)) {
     throw new ApiError(400, `Reminder is not needed for a ${invoice.status} invoice`);
   }
-  const tone = req.body?.tone || "friendly";
+  const tone = req.body.tone || "friendly";
   const reminder = await ai.generate(paymentReminderPrompt, { invoice, org: req.user.org, tone });
   res.status(200).json(new ApiResponse(200, reminder));
 });

@@ -1,6 +1,7 @@
 import Invoice from "../models/invoice.model.js";
 import { paymentGateway, isValidWebhookSignature } from "../services/razorpay.service.js";
 import { activateSubscription } from "../services/subscription.service.js";
+import logger from "../utils/logger.js";
 import asyncHandler from "../utils/asyncHandler.js";
 import ApiError from "../utils/ApiError.js";
 import ApiResponse from "../utils/ApiResponse.js";
@@ -61,7 +62,8 @@ const handleRazorpayWebhook = asyncHandler(async (req, res) => {
     if (link.notes?.type === "subscription") {
       await activateSubscription(link.id, paymentId);
     } else {
-      await markInvoicePaid(link.id, paymentId);
+      const { modifiedCount } = await markInvoicePaid(link.id, paymentId);
+      if (!modifiedCount) logger.warn(`Payment ${paymentId} did not update any invoice (link ${link.id})`);
     }
   }
 

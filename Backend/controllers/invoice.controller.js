@@ -7,7 +7,9 @@ import { buildInvoicePdf } from "../services/pdf.service.js"
 import { sendInvoiceEmail } from "../services/email.service.js"
 import { paymentGateway } from "../services/razorpay.service.js"
 import { markOverdueInvoices } from "../jobs/overdue.job.js"
-import { canTransition, VALID_TRANSITIONS } from "../utils/invoiceStatus.js"
+import { getPagination } from "../utils/pagination.js"
+import logger from "../utils/logger.js"
+import { canTransition, INVOICE_STATUSES, VALID_TRANSITIONS } from "../utils/invoiceStatus.js"
 
 // Invoice create karo
 const createInvoice = asyncHandler(async (req, res) => {
@@ -40,26 +42,23 @@ const createInvoice = asyncHandler(async (req, res) => {
 
 // Saare invoices (org ke)
 const getInvoices = asyncHandler(async (req, res) => {
-  const { page = 1, limit = 10, status } = req.query
+  const { page, limit, skip } = getPagination(req.query)
+  const { status } = req.query
 
   const filter = { org: req.user.org._id }
-  if (status) filter.status = status
+  if (INVOICE_STATUSES.includes(status)) filter.status = status
 
-  const invoices = await Invoice.find(filter)
-    .populate("client", "name email")
-    .sort({ createdAt: -1 })
-    .skip((page - 1) * limit)
-    .limit(Number(limit))
-
-  const total = await Invoice.countDocuments(filter)
+  const [invoices, total] = await Promise.all([
+    Invoice.find(filter)
+      .populate("client", "name email")
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit),
+    Invoice.countDocuments(filter)
+  ])
 
   res.status(200).json(
-    new ApiResponse(200, {
-      invoices,
-      total,
-      page: Number(page),
-      totalPages: Math.ceil(total / limit)
-    })
+    new ApiResponse(200, { invoices, total, page, totalPages: Math.ceil(total / limit) })
   )
 })
 
@@ -149,7 +148,7 @@ const updateInvoiceStatus = asyncHandler(async (req, res) => {
     try {
       await paymentGateway.cancelLink(invoice.paymentLinkId)
     } catch (error) {
-      console.error("Payment link cancel failed:", error.message)
+      logger.error("Payment link cancel failed", { cause: error })
     }
   }
 
