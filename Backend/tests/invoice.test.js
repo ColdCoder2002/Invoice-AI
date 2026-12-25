@@ -166,3 +166,22 @@ describe("list, pdf and email", () => {
     expect((await Invoice.findById(invoice._id)).status).toBe("draft");
   });
 });
+
+describe("stats", () => {
+  test("adds up own invoices only", async () => {
+    const a = await registerAndLogin("a@example.com");
+    const b = await registerAndLogin("b@example.com");
+    const paid = await createInvoice(a.agent);
+    const sent = await createInvoice(a.agent);
+    await createInvoice(b.agent);
+    await setStatus(a.agent, paid._id, "sent");
+    await setStatus(a.agent, paid._id, "paid");
+    await setStatus(a.agent, sent._id, "sent");
+
+    const { data } = (await a.agent.get(`${api}/invoices/stats`).expect(200)).body;
+    expect(data.totalInvoices).toBe(2);
+    expect(data.outstanding).toEqual({ amount: 1250.5, count: 1 });
+    expect(data.revenue).toHaveLength(6);
+    expect(data.revenue.at(-1).amount).toBe(1250.5);
+  });
+});

@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { lazy, useEffect } from "react";
 import { Toaster } from "react-hot-toast";
 import { Route, Routes } from "react-router-dom";
 import { setSessionExpiredHandler } from "./api/axiosInstance.js";
@@ -9,6 +9,9 @@ import NotFound from "./pages/NotFound.jsx";
 import Register from "./pages/Register.jsx";
 import { ProtectedRoute, PublicRoute } from "./routes/guards.jsx";
 import { useAuthStore } from "./store/authStore.js";
+
+// Login ke baad wale pages alag chunks mein
+const Dashboard = lazy(() => import("./pages/Dashboard.jsx"));
 
 const App = () => {
   const init = useAuthStore((state) => state.init);
@@ -30,6 +33,7 @@ const App = () => {
         <Route path="/invite/:token" element={<AcceptInvite />} />
         <Route element={<ProtectedRoute />}>
           <Route element={<AppLayout />}>
+            <Route index element={<Dashboard />} />
           </Route>
         </Route>
         <Route path="*" element={<NotFound />} />

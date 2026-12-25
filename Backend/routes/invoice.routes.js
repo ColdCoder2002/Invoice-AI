@@ -8,7 +8,8 @@ import {
   updateInvoiceStatus,
   downloadInvoicePdf,
   sendInvoice,
-  runOverdueCheck
+  runOverdueCheck,
+  getStats
 } from "../controllers/invoice.controller.js"
 import  verifyJWT  from "../middleware/auth.middleware.js"
 import  authorize  from "../middleware/authorize.middleware.js"
@@ -24,6 +25,8 @@ import { checkInvoiceLimit } from "../middleware/plan.middleware.js"
 const router = Router()
 
 router.get("/", verifyJWT, authorize("owner", "member", "viewer"), getInvoices)
+// /:id se pehle hona zaroori hai, warna "stats" ko id samajh lega
+router.get("/stats", verifyJWT, authorize("owner", "member", "viewer"), getStats)
 router.get("/:id", verifyJWT, authorize("owner", "member", "viewer"), getInvoiceById)
 router.post("/", verifyJWT, authorize("owner", "member"), validateCreateInvoice, validate, checkInvoiceLimit, createInvoice)
 router.patch("/:id", verifyJWT, authorize("owner", "member"), validateUpdateInvoice, validate, updateInvoice)

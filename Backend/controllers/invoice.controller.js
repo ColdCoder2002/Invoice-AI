@@ -7,6 +7,7 @@ import { buildInvoicePdf } from "../services/pdf.service.js"
 import { sendInvoiceEmail } from "../services/email.service.js"
 import { paymentGateway } from "../services/razorpay.service.js"
 import { markOverdueInvoices } from "../jobs/overdue.job.js"
+import { getInvoiceStats } from "../services/stats.service.js"
 import { getPagination } from "../utils/pagination.js"
 import logger from "../utils/logger.js"
 import { canTransition, INVOICE_STATUSES, VALID_TRANSITIONS } from "../utils/invoiceStatus.js"
@@ -209,4 +210,10 @@ const runOverdueCheck = asyncHandler(async (req, res) => {
 })
 
 
-export { runOverdueCheck, sendInvoice, downloadInvoicePdf, createInvoice, getInvoices, getInvoiceById, updateInvoice, deleteInvoice, updateInvoiceStatus }
+// Dashboard ke numbers
+const getStats = asyncHandler(async (req, res) => {
+  res.status(200).json(new ApiResponse(200, await getInvoiceStats(req.user.org._id)))
+})
+
+
+export { getStats, runOverdueCheck, sendInvoice, downloadInvoicePdf, createInvoice, getInvoices, getInvoiceById, updateInvoice, deleteInvoice, updateInvoiceStatus }
