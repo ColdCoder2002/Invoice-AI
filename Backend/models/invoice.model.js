@@ -40,6 +40,11 @@ const invoiceSchema = new Schema(
 
     notes: { type: String, trim: true },
 
+    paymentLinkId: { type: String },
+    paymentLinkUrl: { type: String },
+    paymentId: { type: String },
+    paidAt: { type: Date },
+
     statusHistory: [
       {
         status: { type: String },
@@ -69,6 +74,8 @@ invoiceSchema.pre("save", async function () {
 invoiceSchema.index({ org: 1, status: 1 })
 invoiceSchema.index({ org: 1, client: 1 })
 invoiceSchema.index({ org: 1, invoiceNo: 1 }, { unique: true })
+
+invoiceSchema.index({ paymentLinkId: 1 }, { sparse: true })
 
 const Invoice = mongoose.model("Invoice", invoiceSchema)
 

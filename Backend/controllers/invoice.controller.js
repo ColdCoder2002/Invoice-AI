@@ -5,6 +5,7 @@ import ApiError from "../utils/ApiError.js"
 import Client from "../models/client.model.js"
 import { buildInvoicePdf } from "../services/pdf.service.js"
 import { sendInvoiceEmail } from "../services/email.service.js"
+import { paymentGateway } from "../services/razorpay.service.js"
 import { canTransition, VALID_TRANSITIONS } from "../utils/invoiceStatus.js"
 
 // Invoice create karo
@@ -138,8 +139,18 @@ const updateInvoiceStatus = asyncHandler(async (req, res) => {
   }
 
   invoice.status = newStatus
+  if (newStatus === "paid") invoice.paidAt = new Date()
   invoice.statusHistory.push({ status: newStatus, changedBy: req.user._id })
   await invoice.save()
+
+  // Purana payment link band karo, warna client dobara pay kar sakta hai
+  if (invoice.paymentLinkId && ["paid", "cancelled"].includes(newStatus)) {
+    try {
+      await paymentGateway.cancelLink(invoice.paymentLinkId)
+    } catch (error) {
+      console.error("Payment link cancel failed:", error.message)
+    }
+  }
 
   await invoice.populate("client", "name email")
   res.status(200).json(new ApiResponse(200, invoice, `Invoice status updated to "${newStatus}"`))
