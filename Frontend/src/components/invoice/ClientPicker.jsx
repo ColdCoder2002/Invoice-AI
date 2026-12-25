@@ -17,7 +17,7 @@ const ClientPicker = ({ selected, onSelect }) => {
     return (
       <p className="text-sm">
         You have no clients yet.{" "}
-        <Link to="/clients" className="font-medium text-brand underline">
+        <Link to="/clients" className="font-semibold underline decoration-accent decoration-2 underline-offset-4">
           Add a client
         </Link>{" "}
         first.

@@ -1,7 +1,9 @@
+import { Plus } from "lucide-react";
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { clientApi } from "../api/client.api.js";
 import ClientModal from "../components/client/ClientModal.jsx";
+import Avatar from "../components/ui/Avatar.jsx";
 import Button from "../components/ui/Button.jsx";
 import ConfirmDialog from "../components/ui/ConfirmDialog.jsx";
 import { Card, PageHeader } from "../components/ui/Page.jsx";
@@ -19,7 +21,11 @@ const Clients = () => {
   const [dialog, setDialog] = useState(null); // { type: "form" | "delete", client? }
   const closeDialog = () => setDialog(null);
 
-  const addButton = canWrite && <Button onClick={() => setDialog({ type: "form" })}>Add client</Button>;
+  const addButton = canWrite && (
+    <Button icon={Plus} onClick={() => setDialog({ type: "form" })}>
+      Add client
+    </Button>
+  );
 
   return (
     <>
@@ -41,7 +47,8 @@ const Clients = () => {
           <ul aria-busy={loading} className={`divide-y divide-line ${loading ? "opacity-60" : ""}`}>
             {data.clients.map((client) => (
               <li key={client._id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 text-sm">
-                <div className="min-w-0 flex-1 basis-48">
+                <Avatar name={client.name} />
+                <div className="min-w-0 flex-1 basis-40">
                   <p className="truncate font-medium">{client.name}</p>
                   <p className="truncate text-muted">{client.email}</p>
                 </div>

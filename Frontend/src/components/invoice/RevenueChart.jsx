@@ -5,19 +5,23 @@ const compact = new Intl.NumberFormat("en-IN", { notation: "compact", maximumFra
 const monthLabel = (key) =>
   new Date(`${key}-01T00:00:00Z`).toLocaleDateString("en-IN", { month: "short", timeZone: "UTC" });
 
+const axis = { tickLine: false, axisLine: false, fontSize: 12, stroke: "var(--muted)" };
+
 const RevenueChart = ({ data }) => (
   <div className="h-64">
     <ResponsiveContainer width="100%" height="100%">
-      <BarChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-        <CartesianGrid vertical={false} stroke="#e2e0d8" />
-        <XAxis dataKey="month" tickFormatter={monthLabel} tickLine={false} axisLine={false} fontSize={12} />
-        <YAxis tickFormatter={(value) => compact.format(value)} tickLine={false} axisLine={false} fontSize={12} width={48} />
+      <BarChart data={data} margin={{ top: 8, right: 4, left: 0, bottom: 0 }}>
+        <CartesianGrid vertical={false} stroke="var(--line)" />
+        <XAxis dataKey="month" tickFormatter={monthLabel} {...axis} />
+        <YAxis tickFormatter={(value) => compact.format(value)} width={48} {...axis} />
         <Tooltip
-          cursor={{ fill: "#f6f5f1" }}
+          cursor={{ fill: "var(--ink)", fillOpacity: 0.05 }}
+          contentStyle={{ background: "var(--surface)", border: "1px solid var(--line)", borderRadius: 8, fontSize: 13 }}
+          itemStyle={{ color: "var(--ink)" }}
           labelFormatter={monthLabel}
           formatter={(value) => [formatMoney(value), "Received"]}
         />
-        <Bar dataKey="amount" fill="#0f5c4d" radius={[4, 4, 0, 0]} maxBarSize={44} />
+        <Bar dataKey="amount" fill="var(--accent)" radius={[6, 6, 0, 0]} maxBarSize={52} />
       </BarChart>
     </ResponsiveContainer>
   </div>

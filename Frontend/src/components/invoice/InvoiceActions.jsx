@@ -1,3 +1,4 @@
+import { Ban, Check, Download, Link2, Mail, Pencil, PenLine, Send, Trash2 } from "lucide-react";
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
@@ -7,6 +8,7 @@ import { useRole } from "../../hooks/useRole.js";
 import { copyText, downloadBlob } from "../../utils/browser.js";
 import Button, { ButtonLink } from "../ui/Button.jsx";
 import ConfirmDialog from "../ui/ConfirmDialog.jsx";
+import Menu from "../ui/Menu.jsx";
 import ReminderModal from "./ReminderModal.jsx";
 
 const PAYABLE = ["sent", "viewed", "overdue"];
@@ -35,46 +37,38 @@ const InvoiceActions = ({ invoice, onChange }) => {
     await copyText(url, "Payment link copied");
   };
 
-  const action = (name, label, handler, variant = "secondary") => (
-    <Button variant={variant} loading={running === name} disabled={Boolean(running)} onClick={() => run(name, handler)}>
+  const action = (name, label, icon, handler, variant = "secondary") => (
+    <Button
+      variant={variant}
+      icon={icon}
+      loading={running === name}
+      disabled={Boolean(running)}
+      onClick={() => run(name, handler)}
+    >
       {label}
     </Button>
   );
 
+  const menuItems = [
+    canWrite && isPayable && { name: "Write reminder", icon: PenLine, onSelect: () => setDialog("reminder") },
+    canWrite && isPayable && { name: "Email again", icon: Mail, onSelect: () => run("send", send) },
+    canWrite && isDraft && { name: "Mark as sent", icon: Send, onSelect: () => run("sent", setStatus("sent")) },
+    canWrite && (isDraft || isPayable) && { name: "Cancel invoice", icon: Ban, danger: true, onSelect: () => setDialog("cancel") },
+    isOwner && isDraft && { name: "Delete draft", icon: Trash2, danger: true, onSelect: () => setDialog("delete") },
+  ].filter(Boolean);
+
   return (
     <>
+      {canWrite && isPayable && action("paid", "Mark as paid", Check, setStatus("paid"), "primary")}
+      {canWrite && isPayable && action("link", "Copy payment link", Link2, copyLink)}
+      {canWrite && isDraft && action("send", "Email to client", Mail, send, "primary")}
       {canWrite && isDraft && (
-        <ButtonLink variant="secondary" to={`/invoices/${invoice._id}/edit`}>
+        <ButtonLink variant="secondary" icon={Pencil} to={`/invoices/${invoice._id}/edit`}>
           Edit
         </ButtonLink>
       )}
-      {action("pdf", "Download PDF", download)}
-      {canWrite && isPayable && (
-        <>
-          {action("link", "Copy payment link", copyLink)}
-          <Button variant="secondary" onClick={() => setDialog("reminder")}>
-            Write reminder
-          </Button>
-          {action("send", "Email again", send)}
-          {action("paid", "Mark as paid", setStatus("paid"), "primary")}
-        </>
-      )}
-      {canWrite && isDraft && (
-        <>
-          {action("sent", "Mark as sent", setStatus("sent"))}
-          {action("send", "Email to client", send, "primary")}
-        </>
-      )}
-      {canWrite && (isDraft || isPayable) && (
-        <Button variant="ghost" onClick={() => setDialog("cancel")}>
-          Cancel invoice
-        </Button>
-      )}
-      {isOwner && isDraft && (
-        <Button variant="ghost" onClick={() => setDialog("delete")}>
-          Delete
-        </Button>
-      )}
+      {action("pdf", "Download PDF", Download, download)}
+      <Menu label="More actions" items={menuItems} />
 
       {dialog === "reminder" && <ReminderModal invoice={invoice} onClose={closeDialog} />}
       {dialog === "cancel" && (

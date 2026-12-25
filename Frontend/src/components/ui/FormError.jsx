@@ -1,6 +1,6 @@
 const FormError = ({ message }) =>
   message ? (
-    <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-danger">
+    <p role="alert" className="rounded-lg bg-danger-soft px-3 py-2.5 text-sm font-medium text-danger">
       {message}
     </p>
   ) : null;

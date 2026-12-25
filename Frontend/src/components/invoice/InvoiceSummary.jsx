@@ -10,7 +10,7 @@ const InvoiceSummary = ({ invoiceId }) => {
 
   return (
     <Card className="p-4 text-sm">
-      <h2 className="font-semibold">AI summary</h2>
+      <h2 className="font-bold">AI summary</h2>
       {result ? (
         <>
           <p className="mt-2">{result.summary}</p>

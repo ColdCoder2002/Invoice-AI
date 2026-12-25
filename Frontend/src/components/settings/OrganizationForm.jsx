@@ -23,7 +23,7 @@ const OrganizationForm = ({ readOnly }) => {
 
   return (
     <Card className="p-4">
-      <h2 className="font-semibold">Business details</h2>
+      <h2 className="font-bold">Business details</h2>
       <p className="mb-4 text-sm text-muted">Shown at the top of every invoice PDF.</p>
       <form onSubmit={submit}>
         <FormError message={error} />

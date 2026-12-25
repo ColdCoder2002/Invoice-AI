@@ -30,7 +30,11 @@ const App = () => {
 
   return (
     <>
-      <Toaster position="bottom-center" />
+      <Toaster
+        position="bottom-center"
+        containerClassName="max-md:!bottom-20"
+        toastOptions={{ style: { background: "var(--ink)", color: "var(--canvas)", fontSize: 14, fontWeight: 600 } }}
+      />
       <Routes>
         <Route element={<PublicRoute />}>
           <Route path="/login" element={<Login />} />

@@ -18,7 +18,7 @@ const Register = () => {
       footer={
         <>
           Already have an account?{" "}
-          <Link to="/login" className="font-medium text-brand underline">
+          <Link to="/login" className="font-semibold underline decoration-accent decoration-2 underline-offset-4">
             Log in
           </Link>
         </>

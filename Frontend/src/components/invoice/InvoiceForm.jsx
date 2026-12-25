@@ -49,7 +49,7 @@ const InvoiceForm = ({ invoice, onSave, cancelTo }) => {
       </Card>
 
       <Card>
-        <h2 className="border-b border-line p-4 font-semibold">Items</h2>
+        <h2 className="border-b border-line p-4 font-bold">Items</h2>
         <ul className="divide-y divide-line">
           {items.map((item, index) => (
             <li key={item.key} className="grid grid-cols-6 items-end gap-3 p-4 sm:grid-cols-12">
@@ -81,7 +81,7 @@ const InvoiceForm = ({ invoice, onSave, cancelTo }) => {
                 onChange={(event) => updateItem(item.key, "price", event.target.value)}
                 required
               />
-              <p className="col-span-3 self-center text-sm tabular-nums sm:col-span-2 sm:pt-6 sm:text-right">
+              <p className="col-span-3 self-center text-sm sm:col-span-2 sm:pt-6 sm:text-right">
                 {formatMoney(amountOf(item))}
               </p>
               <Button
@@ -90,17 +90,17 @@ const InvoiceForm = ({ invoice, onSave, cancelTo }) => {
                 aria-label={`Remove item ${index + 1}`}
                 disabled={items.length === 1}
                 onClick={() => setItems((list) => list.filter(({ key }) => key !== item.key))}
-              >
+             >
                 Remove
               </Button>
             </li>
           ))}
         </ul>
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line p-4">
-          <Button variant="secondary" disabled={items.length >= 100} onClick={() => setItems((list) => [...list, newItem()])}>
+          <Button variant="secondary" disabled={items.length>= 100} onClick={() => setItems((list) => [...list, newItem()])}>
             Add item
           </Button>
-          <p className="text-lg font-semibold tabular-nums">Total {formatMoney(total)}</p>
+          <p className="text-lg font-semibold">Total {formatMoney(total)}</p>
         </div>
       </Card>
 

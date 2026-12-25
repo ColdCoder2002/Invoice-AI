@@ -18,7 +18,7 @@ const Login = () => {
       footer={
         <>
           New here?{" "}
-          <Link to="/register" className="font-medium text-brand underline">
+          <Link to="/register" className="font-semibold underline decoration-accent decoration-2 underline-offset-4">
             Create an account
           </Link>
         </>

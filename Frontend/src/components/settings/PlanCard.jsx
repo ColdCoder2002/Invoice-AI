@@ -22,7 +22,7 @@ const PlanCard = ({ canUpgrade }) => {
 
   return (
     <Card className="p-4">
-      <h2 className="font-semibold">Plan: {isPro ? "Pro" : "Free"}</h2>
+      <h2 className="font-bold">Plan: {isPro ? "Pro" : "Free"}</h2>
       {isPro ? (
         <p className="mt-1 text-sm text-muted">
           Unlimited invoices and AI tools.
@@ -37,7 +37,7 @@ const PlanCard = ({ canUpgrade }) => {
             aria-label="Invoices used this month"
             value={billing.invoicesUsed}
             max={billing.invoiceLimit}
-            className="mt-3 h-2 w-full appearance-none overflow-hidden rounded-full [&::-moz-progress-bar]:bg-brand [&::-webkit-progress-bar]:bg-line [&::-webkit-progress-value]:bg-brand"
+            className="mt-3 h-2 w-full appearance-none overflow-hidden rounded-full [&::-moz-progress-bar]:bg-accent [&::-webkit-progress-bar]:bg-line [&::-webkit-progress-value]:bg-accent"
           />
           <p className="mt-3 text-sm">
             Pro gives you unlimited invoices and AI reminders for {formatMoney(billing.proPrice)} per 30 days.

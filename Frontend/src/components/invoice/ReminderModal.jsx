@@ -2,7 +2,7 @@ import { useState } from "react";
 import { aiApi } from "../../api/ai.api.js";
 import { useAction } from "../../hooks/useAction.js";
 import { copyText } from "../../utils/browser.js";
-import Button from "../ui/Button.jsx";
+import Button, { buttonClass } from "../ui/Button.jsx";
 import Field from "../ui/Field.jsx";
 import FormError from "../ui/FormError.jsx";
 import Modal from "../ui/Modal.jsx";
@@ -46,7 +46,7 @@ const ReminderModal = ({ invoice, onClose }) => {
               <Button variant="secondary" onClick={() => copyText(`${draft.subject}\n\n${draft.body}`, "Reminder copied")}>
                 Copy
               </Button>
-              <a href={mailto} className="inline-flex min-h-10 items-center rounded-md bg-brand px-4 text-sm font-medium text-white hover:bg-brand-dark">
+              <a href={mailto} className={buttonClass()}>
                 Open in email
               </a>
             </div>

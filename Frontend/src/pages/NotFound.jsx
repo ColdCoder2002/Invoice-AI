@@ -5,7 +5,7 @@ const NotFound = () => (
     <div>
       <h1 className="text-2xl font-semibold">Page not found</h1>
       <p className="mt-2 text-muted">The page you opened does not exist or has moved.</p>
-      <Link to="/" className="mt-4 inline-block font-medium text-brand underline">
+      <Link to="/" className="mt-4 inline-block font-semibold underline decoration-accent decoration-2 underline-offset-4">
         Go to dashboard
       </Link>
     </div>

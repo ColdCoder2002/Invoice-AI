@@ -24,27 +24,21 @@ const InvoiceDetail = () => {
       </PageHeader>
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <dl className="grid grid-cols-2 gap-4 border-b border-line p-4 text-sm sm:grid-cols-4">
-            <div className="col-span-2 min-w-0">
-              <dt className="text-muted">Client</dt>
-              <dd className="font-medium">{invoice.client.name}</dd>
-              <dd className="break-words text-muted">{invoice.client.email}</dd>
+        <Card className="self-start lg:col-span-2">
+          <div className="flex flex-wrap justify-between gap-6 p-6 sm:p-8">
+            <div className="min-w-0">
+              <p className="text-sm text-muted">Billed to</p>
+              <p className="text-xl font-bold">{invoice.client.name}</p>
+              <p className="text-sm break-words text-muted">{invoice.client.email}</p>
             </div>
-            <div>
-              <dt className="text-muted">Due</dt>
-              <dd className="font-medium">{formatDate(invoice.dueDate)}</dd>
+            <div className="sm:text-right">
+              <StatusBadge status={invoice.status} />
+              <p className="mt-1 text-sm text-muted">Due {formatDate(invoice.dueDate)}</p>
             </div>
-            <div>
-              <dt className="text-muted">Status</dt>
-              <dd>
-                <StatusBadge status={invoice.status} />
-              </dd>
-            </div>
-          </dl>
-          <div className="overflow-x-auto">
+          </div>
+          <div className="mx-2 overflow-x-auto sm:mx-4">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-line text-xs text-muted">
+              <thead className="border-y-2 border-ink text-xs text-muted">
                 <tr>
                   <th className="px-4 py-2 font-medium">Item</th>
                   <th className="px-4 py-2 text-right font-medium">Qty</th>
@@ -56,25 +50,26 @@ const InvoiceDetail = () => {
                 {invoice.lineItems.map((item) => (
                   <tr key={item._id}>
                     <td className="px-4 py-3">{item.description}</td>
-                    <td className="px-4 py-3 text-right tabular-nums">{item.quantity}</td>
-                    <td className="hidden px-4 py-3 text-right tabular-nums sm:table-cell">{formatMoney(item.price)}</td>
-                    <td className="px-4 py-3 text-right tabular-nums">{formatMoney(item.amount)}</td>
+                    <td className="px-4 py-3 text-right">{item.quantity}</td>
+                    <td className="hidden px-4 py-3 text-right sm:table-cell">{formatMoney(item.price)}</td>
+                    <td className="px-4 py-3 text-right">{formatMoney(item.amount)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <p className="border-t border-line p-4 text-right text-lg font-semibold tabular-nums">
-            Total {formatMoney(invoice.totalAmount)}
+          <p className="flex items-baseline justify-between border-t border-line px-6 py-6 sm:px-8">
+            <span className="font-semibold">Total</span>
+            <span className="text-3xl font-bold tracking-tight">{formatMoney(invoice.totalAmount)}</span>
           </p>
           {invoice.notes && (
-            <p className="border-t border-line p-4 text-sm whitespace-pre-line text-muted">{invoice.notes}</p>
+            <p className="border-t border-line px-6 py-4 text-sm whitespace-pre-line text-muted">{invoice.notes}</p>
           )}
         </Card>
 
         <div className="space-y-6">
           <Card className="p-4">
-            <h2 className="mb-3 font-semibold">History</h2>
+            <h2 className="mb-3 font-bold">History</h2>
             <ol className="space-y-3 text-sm">
               {invoice.statusHistory.map((entry) => (
                 <li key={entry._id} className="flex items-center justify-between gap-3">

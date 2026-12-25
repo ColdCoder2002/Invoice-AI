@@ -60,7 +60,7 @@ const TeamCard = () => {
 
   return (
     <Card className="p-4">
-      <h2 className="font-semibold">Team</h2>
+      <h2 className="font-bold">Team</h2>
       <ul className="mt-2 divide-y divide-line">
         {data.members.map((member) => (
           <Row key={member._id} title={member.name} detail={`${member.email}, ${member.role}`}>
