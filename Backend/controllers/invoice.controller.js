@@ -6,6 +6,7 @@ import Client from "../models/client.model.js"
 import { buildInvoicePdf } from "../services/pdf.service.js"
 import { sendInvoiceEmail } from "../services/email.service.js"
 import { paymentGateway } from "../services/razorpay.service.js"
+import { markOverdueInvoices } from "../jobs/overdue.job.js"
 import { canTransition, VALID_TRANSITIONS } from "../utils/invoiceStatus.js"
 
 // Invoice create karo
@@ -202,4 +203,11 @@ const sendInvoice = asyncHandler(async (req, res) => {
 })
 
 
-export { sendInvoice, downloadInvoicePdf, createInvoice, getInvoices, getInvoiceById, updateInvoice, deleteInvoice, updateInvoiceStatus }
+// Cron ka manual trigger, sirf apni org ke liye
+const runOverdueCheck = asyncHandler(async (req, res) => {
+  const updated = await markOverdueInvoices(req.user.org._id)
+  res.status(200).json(new ApiResponse(200, { updated }, `${updated} invoice(s) marked overdue`))
+})
+
+
+export { runOverdueCheck, sendInvoice, downloadInvoicePdf, createInvoice, getInvoices, getInvoiceById, updateInvoice, deleteInvoice, updateInvoiceStatus }
