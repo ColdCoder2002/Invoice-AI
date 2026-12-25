@@ -3,6 +3,7 @@ import asyncHandler from "../utils/asyncHandler.js"
 import ApiResponse from "../utils/ApiResponse.js"
 import ApiError from "../utils/ApiError.js"
 import Client from "../models/client.model.js"
+import { buildInvoicePdf } from "../services/pdf.service.js"
 import { canTransition, VALID_TRANSITIONS } from "../utils/invoiceStatus.js"
 
 // Invoice create karo
@@ -144,4 +145,23 @@ const updateInvoiceStatus = asyncHandler(async (req, res) => {
 })
 
 
-export { createInvoice, getInvoices, getInvoiceById, updateInvoice, deleteInvoice, updateInvoiceStatus }
+// PDF download
+const downloadInvoicePdf = asyncHandler(async (req, res) => {
+  const invoice = await Invoice.findOne({
+    _id: req.params.id,
+    org: req.user.org._id
+  }).populate("client")
+  if (!invoice) throw new ApiError(404, "Invoice not found")
+
+  const pdf = await buildInvoicePdf(invoice, req.user.org)
+  res
+    .status(200)
+    .set({
+      "Content-Type": "application/pdf",
+      "Content-Disposition": `attachment; filename="${invoice.invoiceNo}.pdf"`
+    })
+    .send(pdf)
+})
+
+
+export { downloadInvoicePdf, createInvoice, getInvoices, getInvoiceById, updateInvoice, deleteInvoice, updateInvoiceStatus }

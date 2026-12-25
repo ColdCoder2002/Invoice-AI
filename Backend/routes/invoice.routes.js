@@ -5,7 +5,8 @@ import {
   getInvoiceById,
   updateInvoice,
   deleteInvoice,
-  updateInvoiceStatus
+  updateInvoiceStatus,
+  downloadInvoicePdf
 } from "../controllers/invoice.controller.js"
 import  verifyJWT  from "../middleware/auth.middleware.js"
 import  authorize  from "../middleware/authorize.middleware.js"
@@ -25,5 +26,7 @@ router.post("/", verifyJWT, authorize("owner", "member"), validateCreateInvoice,
 router.patch("/:id", verifyJWT, authorize("owner", "member"), validateUpdateInvoice, validate, updateInvoice)
 router.delete("/:id", verifyJWT, authorize("owner"), deleteInvoice)
 router.patch("/:id/status", verifyJWT, authorize("owner", "member"), validateStatus, validate, updateInvoiceStatus)
+
+router.get("/:id/pdf", verifyJWT, authorize("owner", "member", "viewer"), downloadInvoicePdf)
 
 export default router
