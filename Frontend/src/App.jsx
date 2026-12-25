@@ -30,7 +30,7 @@ const App = () => {
 
   return (
     <>
-      <Toaster position="top-right" />
+      <Toaster position="bottom-center" />
       <Routes>
         <Route element={<PublicRoute />}>
           <Route path="/login" element={<Login />} />

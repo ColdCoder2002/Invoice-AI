@@ -37,7 +37,7 @@ const PlanCard = ({ canUpgrade }) => {
             aria-label="Invoices used this month"
             value={billing.invoicesUsed}
             max={billing.invoiceLimit}
-            className="mt-3 h-2 w-full accent-brand"
+            className="mt-3 h-2 w-full appearance-none overflow-hidden rounded-full [&::-moz-progress-bar]:bg-brand [&::-webkit-progress-bar]:bg-line [&::-webkit-progress-value]:bg-brand"
           />
           <p className="mt-3 text-sm">
             Pro gives you unlimited invoices and AI reminders for {formatMoney(billing.proPrice)} per 30 days.

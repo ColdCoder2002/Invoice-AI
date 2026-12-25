@@ -2,8 +2,9 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 import { getErrorMessage } from "../utils/errors.js";
 
-// Button actions: kaunsa chal raha hai wo yaad rakho, error toast mein dikhao
-export const useAction = () => {
+// Button actions: kaunsa chal raha hai wo yaad rakho.
+// Modal ke andar onError do, kyunki toast modal ke peeche chhup jaata hai
+export const useAction = (onError = toast.error) => {
   const [running, setRunning] = useState(null);
 
   const run = async (name, action) => {
@@ -11,7 +12,7 @@ export const useAction = () => {
     try {
       await action();
     } catch (error) {
-      toast.error(getErrorMessage(error));
+      onError(getErrorMessage(error));
     } finally {
       setRunning(null);
     }

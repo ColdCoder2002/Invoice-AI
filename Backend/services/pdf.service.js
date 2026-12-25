@@ -50,7 +50,7 @@ export const buildInvoicePdf = (invoice, org) =>
       .forEach((line) => doc.text(line, { width: 300 }));
     const orgBottom = doc.y;
 
-    doc.font("Helvetica-Bold").fontSize(20).fillColor("#4f46e5").text("INVOICE", 345, 50, { width: 200, align: "right" });
+    doc.font("Helvetica-Bold").fontSize(20).fillColor("#0f5c4d").text("INVOICE", 345, 50, { width: 200, align: "right" });
     doc.font("Helvetica").fontSize(10).fillColor("#334155");
     doc.text(invoice.invoiceNo, 345, 76, { width: 200, align: "right" });
     doc.text(`Issued: ${formatDate(invoice.createdAt)}`, { width: 200, align: "right" });
